@@ -549,7 +549,8 @@ function showDeathScreen() {
   dc.innerHTML = '<div style="font-size:80px;margin-bottom:20px">💀</div><h2 style="color:var(--red);font-size:24px;margin-bottom:16px">なもが倒れました</h2><p style="color:var(--muted);line-height:1.8;margin-bottom:16px">今週の飲酒が' + WEEKLY_LIMIT + '回に達しました。<br>なもを休ませてあげてください。<br>来週の月曜日に復活します。</p><p style="color:var(--dim);font-size:12px;line-height:1.7;margin-bottom:30px">記録はこのまま続けられます。<br>今週の休肝日も連続記録・節約額に加算されます。</p><button class="btn-gray" onclick="document.getElementById(\'death-screen\').classList.remove(\'show\')">閉じる</button>';
   ds.classList.add("show");
 }
-function resetAll() { if (confirm("全てのデータを消去します。よろしいですか？")) { localStorage.clear(); location.reload(); } }
+// 同じ github.io にある他のアプリのデータは残し、このアプリのキー(wb_)だけ消す
+function resetAll() { if (confirm("全てのデータを消去します。よろしいですか？")) { Object.keys(localStorage).filter(k => k.startsWith("wb_")).forEach(k => localStorage.removeItem(k)); location.reload(); } }
 
 function switchTab(tab) {
   state.currentTab = tab;
