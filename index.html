@@ -703,9 +703,11 @@ function renderSettingsBlock() {
 
 function changeMonth(v) { state.historyMonthOffset += v; renderContent(); }
 
-let _swipeX = null;
-document.addEventListener("touchstart", e => { if (state.currentTab === "data") _swipeX = e.touches[0].clientX; }, {passive:true});
-document.addEventListener("touchend", e => { if (state.currentTab !== "data" || _swipeX === null) return; const dx = e.changedTouches[0].clientX - _swipeX; _swipeX = null; if (Math.abs(dx) > 60) changeMonth(dx < 0 ? -1 : 1); }, {passive:true});
+let _swipeX = null, _swipeY = null;
+// 月を切り替えるのは、モーダルが閉じていて、ほぼ横向きに動かしたときだけ
+const isModalOpen = () => document.getElementById("modal-container").innerHTML !== "";
+document.addEventListener("touchstart", e => { _swipeX = null; if (state.currentTab === "data" && !isModalOpen()) { _swipeX = e.touches[0].clientX; _swipeY = e.touches[0].clientY; } }, {passive:true});
+document.addEventListener("touchend", e => { if (state.currentTab !== "data" || _swipeX === null || isModalOpen()) return; const dx = e.changedTouches[0].clientX - _swipeX, dy = e.changedTouches[0].clientY - _swipeY; _swipeX = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) changeMonth(dx < 0 ? -1 : 1); }, {passive:true});
 
 let _lastVis = Date.now();
 document.addEventListener("visibilitychange", () => {
