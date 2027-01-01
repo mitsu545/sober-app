@@ -386,8 +386,11 @@ function closeModal() { document.getElementById("modal-container").innerHTML = "
 function saveSetup() { const d = document.getElementById("setup-date").value, c = document.getElementById("setup-cost").value; if (!d||!c) return; state.startDate = new Date(d); state.dailyCost = Number(c); saveState(); closeModal(); renderContent(); }
 function updateLog(date, val) {
   if (val === null) delete state.log[date]; else state.log[date] = val;
-  // 誤タップの取り消しなら、その日の誓約を元に戻す
-  if (val !== "drank") {
+  // 飲んだに直したら誓約は破約に、誤タップの取り消しなら誓約を元に戻す
+  if (val === "drank") {
+    const c = getCommittedAt(date);
+    if (c) { localStorage.removeItem("wb_commit_" + date); localStorage.setItem("wb_broke_" + date, c); }
+  } else {
     const b = getBrokeAt(date);
     if (b) { localStorage.removeItem("wb_broke_" + date); localStorage.setItem("wb_commit_" + date, b); }
   }
