@@ -632,11 +632,18 @@ function renderHome() {
     todayCard = '<div style="text-align:center;padding:20px;border-radius:18px;background:' + lb + ';border:1px solid ' + lbd + ';margin-bottom:16px;position:relative"><button onclick="undoToday()" style="position:absolute;top:12px;right:12px;font-size:11px;color:var(--muted);background:var(--bg3);padding:5px 10px;border-radius:8px;border:1px solid var(--border)">↩</button><p style="font-size:32px;margin-bottom:6px">' + li + '</p><p style="color:' + lc + ';font-weight:700;font-size:15px">' + lm + '</p></div>';
   }
 
+  // 記録を始めた後で昨日が空いていれば知らせる（月曜は日曜が週の表に出ないため）
+  const yk = daysAgoKey(1);
+  const used = Object.keys(state.log).some(k => k < yk) || (!!state.startDate && localDateStr(state.startDate) <= yk);
+  const yesterdayHtml = (!state.log[yk] && used)
+    ? '<button class="btn-gray" style="width:100%;margin-bottom:16px;border-color:var(--amber);color:var(--amber)" onclick="openModal(\'edit-log\',\'' + yk + '\')">📝 昨日（' + Number(yk.slice(5, 7)) + '/' + Number(yk.slice(8)) + '）が未記録です →</button>'
+    : '';
+
   const soberDayHtml = isSoberDayToday()
     ? '<div class="soberday-band"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M3 9h18M8 2v4M16 2v4"></path><circle cx="12" cy="14" r="3.2" fill="var(--cyan)" stroke="none"></circle></svg><p>今日は禁酒曜日です</p></div>'
     : '';
 
-  return '<div class="col"><div style="text-align:center;padding-top:12px;padding-bottom:4px"><div class="dog-svg-wrap">' + getDogSVG(ds) + '</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px"><p style="font-size:12px;font-weight:700;color:' + stage.color + '">🐕 ' + stage.name + '</p></div><div class="dog-meter">' + dots + '</div></div>' + soberDayHtml + stats + '<div class="week-grid" style="margin:0 0 20px">' + wcells + '</div>' + commitHtml + todayCard + '</div>';
+  return '<div class="col"><div style="text-align:center;padding-top:12px;padding-bottom:4px"><div class="dog-svg-wrap">' + getDogSVG(ds) + '</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px"><p style="font-size:12px;font-weight:700;color:' + stage.color + '">🐕 ' + stage.name + '</p></div><div class="dog-meter">' + dots + '</div></div>' + soberDayHtml + stats + '<div class="week-grid" style="margin:0 0 20px">' + wcells + '</div>' + yesterdayHtml + commitHtml + todayCard + '</div>';
 }
 
 function renderData() {
