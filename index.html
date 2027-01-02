@@ -376,7 +376,9 @@ function openModal(type, extra) {
     const k = extra, val = state.log[k];
     const sb = val === "sober" ? "border:2px solid white" : "";
     const db = val === "drank" ? "border:2px solid white" : "";
-    content = '<h3 class="tab-title">✏️ 記録を修正</h3><p class="section-desc">' + k + '</p><div class="col"><button class="btn-cyan" style="margin-bottom:10px;' + sb + '" onclick="updateLog(\'' + k + '\',\'sober\')">✅ 休肝達成</button><button class="btn-red" style="margin-bottom:10px;' + db + '" onclick="updateLog(\'' + k + '\',\'drank\')">🍷 飲んでしまった</button><button class="btn-gray" onclick="updateLog(\'' + k + '\',null)">🗑️ 記録を削除</button></div>';
+    // 未来の日は記録できない（すでに付いている記録の削除はできる）
+    if (k > todayKey()) content = '<h3 class="tab-title">✏️ 記録を修正</h3><p class="section-desc">' + k + '<br>未来の日は記録できません。</p>' + (val ? '<div class="col"><button class="btn-gray" onclick="updateLog(\'' + k + '\',null)">🗑️ 記録を削除</button></div>' : '');
+    else content = '<h3 class="tab-title">✏️ 記録を修正</h3><p class="section-desc">' + k + '</p><div class="col"><button class="btn-cyan" style="margin-bottom:10px;' + sb + '" onclick="updateLog(\'' + k + '\',\'sober\')">✅ 休肝達成</button><button class="btn-red" style="margin-bottom:10px;' + db + '" onclick="updateLog(\'' + k + '\',\'drank\')">🍷 飲んでしまった</button><button class="btn-gray" onclick="updateLog(\'' + k + '\',null)">🗑️ 記録を削除</button></div>';
   }
 
   mc.innerHTML = '<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="sheet"><div style="text-align:right;margin-bottom:12px;position:sticky;top:0;z-index:10;"><button onclick="closeModal()" style="font-size:20px;color:var(--text);width:40px;height:40px;background:var(--bg3);border-radius:20px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.2);">✕</button></div><div style="padding-bottom:40px;">' + content + '</div></div></div>';
